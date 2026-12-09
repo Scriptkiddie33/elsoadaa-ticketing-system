@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticketing System | EL SOADAA GROUP & MenaITech</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f5c4e;
+      --primary-hover: #0a463b;
+      --accent: #1d4ed8;
+      --success: #15803d;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 18px 40px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    .topbar {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .logo-chip {
+      height: 48px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .logo-chip.dark-chip { background: #074b41; border-color: #074b41; }
+    .logo-chip img { max-height: 100%; width: auto; object-fit: contain; display: block; }
+    .brand-divider { width: 1px; height: 30px; background: var(--border); }
+    .title-group h1 { margin: 0; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.86rem; margin-top: 3px; }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 7px; }
+    .btn-excel { background: #166534; color: #fff; }
+    .btn-excel:hover { background: #14532d; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; transform: none; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .admin-pill {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary);
+    }
+    .kpi-card.open-kpi { border-top-color: var(--danger); }
+    .kpi-card.resolved-kpi { border-top-color: var(--success); }
+    .kpi-card.rate-kpi { border-top-color: var(--accent); }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; margin-top: 8px; line-height: 1.1; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title { margin: 0 0 14px; font-size: 1.02rem; font-weight: 700; }
+
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+    input[type="file"] { padding: 7px 10px; font-size: 0.82rem; background: #f8fafc; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 78, 0.12);
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .error-msg { color: var(--danger); font-size: 0.77rem; margin-top: 4px; display: none; font-weight: 500; }
+    .hint-msg { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+
+    .preview-box {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+      display: none;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 6px;
+      display: block;
+    }
+    .preview-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .mod-bar { margin-bottom: 13px; }
+    .mod-bar:last-child { margin-bottom: 0; }
+    .mod-meta { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; font-weight: 600; }
+    .bar-bg { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #14b8a6); border-radius: 999px; transition: width 0.35s ease; }
+
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters select { width: auto; min-width: 170px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff; }
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .issue-title { font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+    .issue-desc { color: var(--muted); font-size: 0.8rem; line-height: 1.45; white-space: pre-line; }
+    .thumb-img {
+      width: 78px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      display: block;
+      transition: transform 0.15s ease;
+    }
+    .thumb-img:hover { transform: scale(1.04); }
+
+    .date-stack { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; white-space: nowrap; }
+    .date-row strong { color: #334155; }
+    .comment-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      color: #1e293b;
+      line-height: 1.45;
+      min-width: 175px;
+      max-width: 250px;
+      white-space: pre-line;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .st-New { background: #dbeafe; color: #1d4ed8; }
+    .st-In\ Progress { background: #fef3c7; color: #b45309; }
+    .st-Resolved { background: #dcfce7; color: #15803d; }
+    .pr-Low { background: #f1f5f9; color: #475569; }
+    .pr-Medium { background: #e0f2fe; color: #0369a1; }
+    .pr-High { background: #fee2e2; color: #b91c1c; }
+
+    .muted-dash { color: var(--muted); }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 0.9rem; }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+    .image-modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      max-width: 90vw;
+      max-height: 90vh;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+    }
+    .image-modal-box img {
+      max-width: 82vw;
+      max-height: 75vh;
+      border-radius: 8px;
+      display: block;
+    }
+    .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .modal-grid-2 { grid-template-columns: 1fr; } }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="logo-chip dark-chip" title="EL SOADAA GROUP">
+          <img
+            src="/el-soadaa.png"
+            alt="EL SOADAA GROUP"
+            onerror="if (!this.dataset.fb1) { this.dataset.fb1 = '1'; this.src = '/images (1).png'; } else { this.parentElement.style.display = 'none'; }"
+          />
+        </div>
+        <div class="brand-divider"></div>
+        <div class="logo-chip" title="MenaITech">
+          <img
+            src="/menaitech.png"
+            alt="MenaITech"
+            onerror="if (!this.dataset.fb1) { this.dataset.fb1 = '1'; this.src = '/images.png'; } else { this.parentElement.style.display = 'none'; }"
+          />
+        </div>
+        <div class="brand-divider"></div>
+        <div class="title-group">
+          <h1>Ticketing System Dashboard</h1>
+          <div class="subtitle">Real-time issue tracking across MenaPay, MenaHR, MenaMe &amp; MenaTA</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="admin-badge" class="admin-pill">Admin Mode Active</span>
+        <button id="btn-export-excel" class="btn btn-excel btn-sm" style="display: none;" onclick="exportTicketsToExcel()">Export Excel Log</button>
+        <button id="btn-clear-all" class="btn btn-danger btn-sm" style="display: none;" onclick="clearAllTickets()">Clear All Tickets</button>
+        <button id="btn-admin-login" class="btn btn-outline" onclick="openAdminModal()">Admin Login</button>
+        <button id="btn-admin-logout" class="btn btn-danger" style="display: none;" onclick="logoutAdmin()">Admin Logout</button>
+        <button class="btn" onclick="loadDashboard()">Refresh</button>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tickets</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-card open-kpi">
+        <div class="kpi-label">Open / In Progress</div>
+        <div class="kpi-value" id="kpi-open" style="color: var(--danger);">0</div>
+      </div>
+      <div class="kpi-card resolved-kpi">
+        <div class="kpi-label">Resolved</div>
+        <div class="kpi-value" id="kpi-resolved" style="color: var(--success);">0</div>
+      </div>
+      <div class="kpi-card rate-kpi">
+        <div class="kpi-label">Resolution Rate</div>
+        <div class="kpi-value" id="kpi-rate" style="color: var(--accent);">0%</div>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <div>
+        <div class="card" style="margin-bottom: 16px;">
+          <h3 class="card-title">Submit New Issue</h3>
+          <form id="ticket-form" novalidate>
+            <div class="field">
+              <label for="employeeName">Employee Name (English Only) *</label>
+              <input type="text" id="employeeName" required placeholder="e.g. Mohamed Hassan" />
+              <div id="name-error" class="error-msg">
+                Employee name is required and must be in English letters only.
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="moduleName">Module *</label>
+              <select id="moduleName" required>
+                <option value="" disabled selected>Select Module</option>
+                <option value="MenaPay">MenaPay</option>
+                <option value="MenaHR">MenaHR</option>
+                <option value="MenaMe">MenaMe</option>
+                <option value="MenaTA">MenaTA</option>
+              </select>
+              <div id="module-error" class="error-msg">Please select a module.</div>
+            </div>
+
+            <div class="field">
+              <label for="title">Issue Title *</label>
+              <input type="text" id="title" required placeholder="e.g. Payroll run discrepancy" />
+              <div id="title-error" class="error-msg">Issue title is required.</div>
+            </div>
+
+            <div class="field">
+              <label for="description">Issue Description</label>
+              <textarea id="description" placeholder="Describe the issue briefly..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="screenshot">Screenshot (Optional)</label>
+              <input type="file" id="screenshot" accept="image/png,image/jpeg,image/webp" />
+              <div class="hint-msg">PNG, JPG, or WEBP up to 2 MB.</div>
+              <div id="screenshot-error" class="error-msg"></div>
+              <div id="preview-box" class="preview-box">
+                <img id="preview-img" src="" alt="Screenshot preview" />
+                <div class="preview-footer">
+                  <span id="preview-name"></span>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="clearScreenshot()">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">Submit Ticket</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Tickets by Module</h3>
+          <div id="module-breakdown"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Tickets Log</h3>
+        <div class="filters">
+          <select id="filter-module" onchange="loadDashboard()">
+            <option value="ALL">All Modules</option>
+            <option value="MenaPay">MenaPay</option>
+            <option value="MenaHR">MenaHR</option>
+            <option value="MenaMe">MenaMe</option>
+            <option value="MenaTA">MenaTA</option>
+          </select>
+          <select id="filter-status" onchange="loadDashboard()">
+            <option value="ALL">All Statuses</option>
+            <option value="New">New</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Employee</th>
+                <th>Module</th>
+                <th>Issue &amp; Details</th>
+                <th>Screenshot</th>
+                <th>Dates</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Admin Comment</th>
+                <th id="th-action" style="display: none;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div>EL SOADAA GROUP &bull; Internal Ticketing &amp; Support Portal</div>
+      <div>Powered by MenaITech Modules (MenaPay, MenaHR, MenaMe, MenaTA)</div>
+    </footer>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top: 0;">Admin Login</h3>
+      <form id="admin-login-form">
+        <div class="field">
+          <label for="admin-password-input">Password</label>
+          <input type="password" id="admin-password-input" required placeholder="Enter admin password" />
+          <div id="admin-login-error" class="error-msg">Invalid password.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeAdminModal()">Cancel</button>
+          <button type="submit" class="btn">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Ticket Modal (Admin) -->
+  <div id="edit-ticket-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top: 0;">Manage Ticket <span id="edit-ticket-id" style="color: var(--primary);"></span></h3>
+      <form id="edit-ticket-form">
+        <input type="hidden" id="edit-id" />
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+              <option value="New">New</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-resolved-date">Resolved Date</label>
+          <input type="date" id="edit-resolved-date" />
+        </div>
+
+        <div class="field">
+          <label for="edit-comment">Admin Comment</label>
+          <textarea id="edit-comment" placeholder="Write resolution notes or admin feedback..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Screenshot Viewer Modal -->
+  <div id="image-modal" class="modal-backdrop" onclick="closeImageModal()">
+    <div class="image-modal-box" onclick="event.stopPropagation()">
+      <img id="modal-full-img" src="" alt="Full screenshot" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" onclick="closeImageModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODULES = ['MenaPay', 'MenaHR', 'MenaMe', 'MenaTA'];
+    const englishOnlyPattern = /^[A-Za-z][A-Za-z\s.'-]{1,79}$/;
+    const MAX_FILE_BYTES = 2 * 1024 * 1024;
+    const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+    let adminPassword = sessionStorage.getItem('adminPassword') || '';
+    let isAdmin = false;
+    let currentTickets = [];
+    let selectedScreenshotData = '';
+
+    function getAdminHeaders() {
+      return adminPassword ? { 'x-admin-password': adminPassword } : {};
+    }
+
+    function updateAdminUI() {
+      document.getElementById('admin-badge').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('btn-export-excel').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('btn-clear-all').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('btn-admin-login').style.display = isAdmin ? 'none' : 'inline-block';
+      document.getElementById('btn-admin-logout').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('th-action').style.display = isAdmin ? '' : 'none';
+    }
+
+    function clearScreenshot() {
+      selectedScreenshotData = '';
+      document.getElementById('screenshot').value = '';
+      document.getElementById('preview-img').src = '';
+      document.getElementById('preview-name').textContent = '';
+      document.getElementById('preview-box').style.display = 'none';
+      document.getElementById('screenshot-error').style.display = 'none';
+    }
+
+    document.getElementById('screenshot').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const errEl = document.getElementById('screenshot-error');
+      errEl.style.display = 'none';
+
+      if (!file) {
+        clearScreenshot();
+        return;
+      }
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        clearScreenshot();
+        errEl.textContent = 'Please select a PNG, JPG, or WEBP image.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        clearScreenshot();
+        errEl.textContent = 'Screenshot size must be 2 MB or less.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedScreenshotData = String(reader.result || '');
+        document.getElementById('preview-img').src = selectedScreenshotData;
+        document.getElementById('preview-name').textContent = file.name;
+        document.getElementById('preview-box').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openImageModal(src) {
+      document.getElementById('modal-full-img').src = src;
+      document.getElementById('image-modal').style.display = 'flex';
+    }
+
+    function closeImageModal() {
+      document.getElementById('image-modal').style.display = 'none';
+      document.getElementById('modal-full-img').src = '';
+    }
+
+    function csvCell(val) {
+      const str = String(val ?? '').replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function exportTicketsToExcel() {
+      if (!isAdmin) return;
+      if (!currentTickets.length) {
+        alert('No tickets available to export.');
+        return;
+      }
+
+      const headers = [
+        'Ticket ID',
+        'Employee Name',
+        'Module',
+        'Issue Title',
+        'Description',
+        'Screenshot Attached',
+        'Created Date',
+        'Resolved Date',
+        'Priority',
+        'Status',
+        'Admin Comment'
+      ];
+
+      const rows = currentTickets.map((t) => [
+        t.id || '',
+        t.employeeName || '',
+        t.moduleName || '',
+        t.title || '',
+        t.description || '',
+        t.screenshot ? 'Yes' : 'No',
+        t.createdAt || '',
+        t.resolvedAt || '',
+        t.priority || 'Medium',
+        t.status || 'New',
+        t.adminComment || ''
+      ]);
+
+      const csvContent = '\uFEFF' + [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const today = new Date().toISOString().slice(0, 10);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `tickets-log-${today}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function openAdminModal() {
+      document.getElementById('admin-login-error').style.display = 'none';
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-modal').style.display = 'flex';
+      document.getElementById('admin-password-input').focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').style.display = 'none';
+    }
+
+    function logoutAdmin() {
+      adminPassword = '';
+      isAdmin = false;
+      sessionStorage.removeItem('adminPassword');
+      updateAdminUI();
+      loadDashboard();
+    }
+
+    function openEditModal(ticketId) {
+      const ticket = currentTickets.find((t) => t.id === ticketId);
+      if (!ticket) return;
+
+      document.getElementById('edit-ticket-id').textContent = `#${ticket.id}`;
+      document.getElementById('edit-id').value = ticket.id;
+      document.getElementById('edit-priority').value = ticket.priority || 'Medium';
+      document.getElementById('edit-status').value = ticket.status || 'New';
+      document.getElementById('edit-resolved-date').value = ticket.resolvedAt || '';
+      document.getElementById('edit-comment').value = ticket.adminComment || '';
+      document.getElementById('edit-ticket-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-ticket-modal').style.display = 'none';
+    }
+
+    document.getElementById('edit-ticket-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const priority = document.getElementById('edit-priority').value;
+      const status = document.getElementById('edit-status').value;
+      const resolvedAt = document.getElementById('edit-resolved-date').value;
+      const adminComment = document.getElementById('edit-comment').value;
+
+      const headers = {
+        'Content-Type': 'application/json',
+        ...getAdminHeaders()
+      };
+
+      const prRes = await fetch(`/api/tickets/${id}/priority`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ priority })
+      });
+      if (!prRes.ok) {
+        alert('Failed to update priority. Check admin session.');
+        return;
+      }
+
+      const stRes = await fetch(`/api/tickets/${id}/status`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status })
+      });
+      if (!stRes.ok) {
+        alert('Failed to update status. Check admin session.');
+        return;
+      }
+
+      const updRes = await fetch(`/api/tickets/${id}/admin-update`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ adminComment, resolvedAt })
+      });
+      if (!updRes.ok) {
+        alert('Failed to save admin comment or resolved date.');
+        return;
+      }
+
+      closeEditModal();
+      loadDashboard();
+    });
+
+    async function clearAllTickets() {
+      if (!isAdmin) return;
+      const confirmed = confirm('Are you sure you want to delete all tickets?');
+      if (!confirmed) return;
+
+      const res = await fetch('/api/tickets', {
+        method: 'DELETE',
+        headers: { ...getAdminHeaders() }
+      });
+      if (res.ok) {
+        loadDashboard();
+      }
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('admin-password-input').value;
+      const errEl = document.getElementById('admin-login-error');
+      errEl.style.display = 'none';
+
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: input })
+      });
+
+      if (!res.ok) {
+        errEl.style.display = 'block';
+        return;
+      }
+
+      adminPassword = input;
+      sessionStorage.setItem('adminPassword', adminPassword);
+      closeAdminModal();
+      loadDashboard();
+    });
+
+    async function loadDashboard() {
+      const mod = document.getElementById('filter-module').value;
+      const status = document.getElementById('filter-status').value;
+      const res = await fetch(
+        `/api/tickets?moduleName=${encodeURIComponent(mod)}&status=${encodeURIComponent(status)}`,
+        { headers: getAdminHeaders() }
+      );
+      const data = await res.json();
+
+      isAdmin = Boolean(data.isAdmin);
+      if (!isAdmin && adminPassword) {
+        adminPassword = '';
+        sessionStorage.removeItem('adminPassword');
+      }
+      updateAdminUI();
+
+      document.getElementById('kpi-total').textContent = data.stats.total;
+      document.getElementById('kpi-open').textContent = data.stats.openTickets;
+      document.getElementById('kpi-resolved').textContent = data.stats.resolved;
+      document.getElementById('kpi-rate').textContent = `${data.stats.resolutionRate}%`;
+
+      renderModules(data.stats.byModule, data.stats.total);
+      currentTickets = data.tickets || [];
+      renderTickets(currentTickets);
+    }
+
+    function renderModules(byModule, total) {
+      const container = document.getElementById('module-breakdown');
+      container.innerHTML = MODULES.map((mod) => {
+        const count = (byModule && byModule[mod]) || 0;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="mod-bar">
+            <div class="mod-meta"><span>${mod}</span><span>${count} (${pct}%)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTickets(tickets) {
+      const tbody = document.getElementById('tickets-body');
+      const colSpan = isAdmin ? 10 : 9;
+
+      if (!tickets.length) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="empty-state">No tickets submitted yet. Use the form on the left to log the first issue.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tickets.map((t) => {
+        const pr = t.priority || 'Medium';
+        const created = t.createdAt || '-';
+        const resolved = t.resolvedAt || '<span class="muted-dash">Pending</span>';
+
+        const screenshotHtml = t.screenshot
+          ? `<img class="thumb-img" src="${escapeHtml(t.screenshot)}" alt="Screenshot" title="Click to view full size" onclick="openImageModal(this.src)" />`
+          : `<span class="muted-dash">None</span>`;
+
+        const commentHtml = t.adminComment
+          ? `<div class="comment-box">${escapeHtml(t.adminComment)}</div>`
+          : `<span class="muted-dash">No comment</span>`;
+
+        const actionCell = isAdmin
+          ? `<td><button type="button" class="btn btn-sm" onclick="openEditModal('${escapeHtml(t.id)}')">Edit</button></td>`
+          : '';
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(t.id)}</strong></td>
+            <td style="white-space: nowrap;">${escapeHtml(t.employeeName)}</td>
+            <td><strong>${escapeHtml(t.moduleName)}</strong></td>
+            <td>
+              <div class="issue-title">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div class="issue-desc">${escapeHtml(t.description)}</div>` : ''}
+            </td>
+            <td>${screenshotHtml}</td>
+            <td>
+              <div class="date-stack">
+                <div class="date-row"><strong>Created:</strong> ${created}</div>
+                <div class="date-row"><strong>Resolved:</strong> ${resolved}</div>
+              </div>
+            </td>
+            <td><span class="badge pr-${pr}">${pr}</span></td>
+            <td><span class="badge st-${t.status}">${t.status}</span></td>
+            <td>${commentHtml}</td>
+            ${actionCell}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('employeeName');
+      const moduleInput = document.getElementById('moduleName');
+      const titleInput = document.getElementById('title');
+
+      const nameErr = document.getElementById('name-error');
+      const moduleErr = document.getElementById('module-error');
+      const titleErr = document.getElementById('title-error');
+
+      nameErr.style.display = 'none';
+      moduleErr.style.display = 'none';
+      titleErr.style.display = 'none';
+
+      const employeeName = nameInput.value.trim();
+      const moduleName = moduleInput.value;
+      const title = titleInput.value.trim();
+
+      let hasError = false;
+
+      if (!englishOnlyPattern.test(employeeName) || /[\u0600-\u06FF]/.test(employeeName)) {
+        nameErr.style.display = 'block';
+        if (!hasError) nameInput.focus();
+        hasError = true;
+      }
+
+      if (!moduleName) {
+        moduleErr.style.display = 'block';
+        if (!hasError) moduleInput.focus();
+        hasError = true;
+      }
+
+      if (!title) {
+        titleErr.style.display = 'block';
+        if (!hasError) titleInput.focus();
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      const payload = {
+        employeeName,
+        moduleName,
+        title,
+        description: document.getElementById('description').value,
+        screenshot: selectedScreenshotData
+      };
+
+      const res = await fetch('/api/tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to submit ticket.');
+        return;
+      }
+
+      e.target.reset();
+      clearScreenshot();
+      loadDashboard();
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>
