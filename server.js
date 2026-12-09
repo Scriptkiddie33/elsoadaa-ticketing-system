@@ -1,7 +1,6 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const admin = require('firebase-admin');
 const firebaseAdminPkg = require('firebase-admin');
 const admin = firebaseAdminPkg.default || firebaseAdminPkg;
 
